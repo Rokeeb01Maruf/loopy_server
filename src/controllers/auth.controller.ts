@@ -1,0 +1,46 @@
+import type{ Request, Response } from "express"
+import { signUpServive, generateTokenService } from "../services/auth.service.js"
+import { Prisma } from "../../generated/prisma/client.js"
+
+export const signUpController =async(req :Request, res :Response)=>{
+    const data = req.body
+    try{
+        const user = await signUpServive(data)
+        const tokens = generateTokenService(user)
+        return res.status(201).json(
+            {
+                "success" : true,
+                "message" : "user account created successfully",
+                "data" : {
+                    id : user.id,
+                    tokens
+                }
+            }
+        )
+    }catch(error :any){
+        if(error.message == "inactive user"){
+            return res.status(403).json(
+                {
+                    success : false,
+                    message : "forbidden",
+                    errors : "you are not to perform this action"
+                }
+            )
+        }else if(error instanceof Prisma.PrismaClientKnownRequestError){
+            if(error.code="P2002"){
+                return res.status(409).json({
+                    success : false,
+                    message : "user already exist",
+                    errors : "user already signup with this email"
+                })
+            }
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to register user"
+            })
+        }
+    }
+}
