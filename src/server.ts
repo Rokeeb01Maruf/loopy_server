@@ -1,7 +1,7 @@
 import express from "express"
 import dontenv from "dotenv"
 import type{Request, Response} from "express"
-import authRouter from "./routers/auth.routes.js"
+import authRouter from "./routes/auth.routes.js"
 
 dontenv.config()
 const app = express()
