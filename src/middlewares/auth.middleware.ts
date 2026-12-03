@@ -22,7 +22,7 @@ export const signInMiddleware = async(req :Request, res :Response, next :NextFun
         {
             success : false,
             message : "bad request",
-            errors : is_valid.error.issues
+            errors : is_valid.error.message
         }
     )
 

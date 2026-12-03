@@ -9,8 +9,8 @@ export const signUpServive = async (user :userType) => {
     return storeUserData(user)
 }
 
-export const generateTokenService = async (user :generateUserTokentype) => {
-    return generateToken(user)
+export const generateTokenService = (user :generateUserTokentype) => {
+    return generateToken(user).tokens
 }
 
 export const getUserByEmailService = (email :string) => {
