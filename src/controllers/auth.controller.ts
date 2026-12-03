@@ -4,6 +4,7 @@ import {
     generateTokenService,
     getUserByEmailService 
 } from "../services/auth.service.js"
+import { storeRefreshToken } from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
 
@@ -12,6 +13,9 @@ export const signUpController =async(req :Request, res :Response)=>{
     try{
         const user = await signUpServive(data)
         const tokens = generateTokenService(user)
+
+        await storeRefreshToken({userId : user.id, token : tokens.refresh})
+
         return res.status(201).json(
             {
                 "success" : true,
@@ -60,6 +64,8 @@ export const signInController = async(req :Request, res :Response) => {
         if(!is_valid) throw new Error("invalid email or password")
         
         const tokens = generateTokenService(user)
+
+        await storeRefreshToken({userId : user.id, token : tokens.refresh})
 
         return res.status(200).json({
             success : true,
