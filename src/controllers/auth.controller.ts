@@ -1,5 +1,10 @@
 import type{ Request, Response } from "express"
-import { signUpServive, generateTokenService } from "../services/auth.service.js"
+import { 
+    signUpServive, 
+    generateTokenService,
+    getUserByEmailService 
+} from "../services/auth.service.js"
+import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
 
 export const signUpController =async(req :Request, res :Response)=>{
@@ -34,6 +39,43 @@ export const signUpController =async(req :Request, res :Response)=>{
                     errors : "user already signup with this email"
                 })
             }
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to register user"
+            })
+        }
+    }
+}
+
+export const signInController = async(req :Request, res :Response) => {
+    const data = req.body
+    try{
+        const user = await getUserByEmailService(data.email)
+        if(!user) throw new Error("invalid email or password")
+
+        const is_valid = verifyPassword(user.password, data.password)
+        if(!is_valid) throw new Error("invalid email or password")
+        
+        const tokens = generateTokenService(user)
+
+        return res.status(200).json({
+            success : true,
+            message : "user log in successfully",
+            data : {
+                id : user.id,
+                tokens
+            }
+        })
+    }catch(error :any){
+        if(error.message == "invalid email or password" || error.message == "inactive user"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid email or password"
+            })
         }else{
             console.log(error)
             return res.status(500).json({

@@ -1,6 +1,6 @@
-import { hashPassword } from "../../utils/argon.js"
+import { hashPassword} from "../../utils/argon.js"
 import type{ userType, generateUserTokentype } from "../../utils/types.js"
-import { storeUserData } from "../repositories/auth.repo.js"
+import { storeUserData, getUserByEmail } from "../repositories/auth.repo.js"
 import { generateToken } from "../../utils/jwt.js"
 
 export const signUpServive = async (user :userType) => {
@@ -11,4 +11,8 @@ export const signUpServive = async (user :userType) => {
 
 export const generateTokenService = async (user :generateUserTokentype) => {
     return generateToken(user)
+}
+
+export const getUserByEmailService = (email :string) => {
+    return getUserByEmail(email)   
 }

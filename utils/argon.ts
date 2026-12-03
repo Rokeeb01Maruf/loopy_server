@@ -7,6 +7,6 @@ export const hashPassword = async(password :string) =>{
     )
 }
 
-export const verify = async(hashed :string, password :string) =>{
+export const verifyPassword = async(hashed :string, password :string) =>{
     return await argon2.verify(hashed, password)
 }

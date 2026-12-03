@@ -10,3 +10,16 @@ export const storeUserData = async(user :userType)=> {
         }
     })
 }
+
+export const getUserByEmail = async(email :string)=> {
+    return await prisma.users.findFirst({
+        where : {
+            email : email
+        },
+        select : {
+            id : true,
+            password : true,
+            is_active : true
+        }
+    })
+}
