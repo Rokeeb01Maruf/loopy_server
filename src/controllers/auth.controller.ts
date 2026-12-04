@@ -4,7 +4,7 @@ import {
     generateTokenService,
     getUserByEmailService 
 } from "../services/auth.service.js"
-import { storeRefreshToken } from "../repositories/auth.repo.js"
+import { storeRefreshToken, getUserById, getRefreshToken } from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
 
@@ -88,6 +88,46 @@ export const signInController = async(req :Request, res :Response) => {
                 success : false,
                 message : "internal server error",
                 errors : "server failed to register user"
+            })
+        }
+    }
+}
+
+export const refreshTokenController = async(req :Request, res :Response) => {
+    const payload = (req as any).user
+    const { refresh } = req.body
+    try{
+        const token = await getRefreshToken(payload.userId)
+        if(!token) throw new Error("invalid token")
+        if(String(refresh) != String(token?.token)) throw new Error("invalid token")
+
+        const user = await getUserById(payload.userId)
+        if(!user) throw new Error("invalid token")
+        
+        const tokens = generateTokenService({id : user.id, is_active : user.is_active})
+        await storeRefreshToken({userId : user.id, token : tokens.refresh})
+
+        return res.status(200).json({
+            success : true,
+            message : "token refreshed successfully",
+            data : {
+                id : user.id,
+                tokens
+            }
+        })
+    }catch(error :any){
+        if(error.message === "invalid token"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid or expired token"
+            })
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to refresh token"
             })
         }
     }

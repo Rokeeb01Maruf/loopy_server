@@ -24,6 +24,17 @@ export const getUserByEmail = async(email :string)=> {
     })
 }
 
+export const getUserById = async(id :string)=> {
+    return await prisma.users.findFirst({
+        where : {
+            id : id
+        },
+        omit : {
+            password : true
+        }
+    })
+}
+
 export const storeRefreshToken = async(data :{userId :string, token : string}) => {
     return await prisma.refresh.upsert({
         where : {

@@ -1,5 +1,6 @@
 import type{ Request, Response, NextFunction } from "express"
 import { signupSchema, signinSchema } from "../../utils/zod.js"
+import { verifyRefreshToken } from "../../utils/jwt.js"
 
 export const signUpMiddleware = async(req :Request, res :Response, next :NextFunction) => {
     const data = req.body
@@ -27,4 +28,26 @@ export const signInMiddleware = async(req :Request, res :Response, next :NextFun
     )
 
     next()
+}
+
+export const refreshTokenMiddleware = async(req :Request, res :Response, next :NextFunction) => {
+    const { refresh } = req.body
+    if(!refresh || !String(refresh)) return res.status(400).json({
+        success : false,
+        message : "bad request",
+        errors : "please provide a valid token"
+    })
+
+    try{
+        const payload = verifyRefreshToken(refresh);
+        (req as any).user = payload
+
+        next()
+    }catch(error){
+        return res.status(401).json({
+            success : false,
+            message : "unauthorized",
+            error : "invalid or expired token"
+        })
+    }
 }
