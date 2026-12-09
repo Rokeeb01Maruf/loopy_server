@@ -2,9 +2,15 @@ import express from "express"
 import dontenv from "dotenv"
 import type{Request, Response} from "express"
 import authRouter from "./routes/auth.routes.js"
+import cors from "cors"
 
 dontenv.config()
 const app = express()
+
+app.use(cors({
+    origin : process.env.FRONTEND,
+    credentials : true
+}))
 
 app.use(express.json())
 
