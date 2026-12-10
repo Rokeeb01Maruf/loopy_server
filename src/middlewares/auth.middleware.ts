@@ -31,14 +31,9 @@ export const signInMiddleware = async(req :Request, res :Response, next :NextFun
 }
 
 export const refreshTokenMiddleware = async(req :Request, res :Response, next :NextFunction) => {
-    const { refresh } = req.body
-    if(!refresh || !String(refresh)) return res.status(400).json({
-        success : false,
-        message : "bad request",
-        errors : "please provide a valid token"
-    })
-
+    const  refresh  = req.cookies.refresh
     try{
+        if(!refresh || !String(refresh)) throw new Error("invalid")
         const payload = verifyRefreshToken(refresh);
         (req as any).user = payload
 

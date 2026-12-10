@@ -7,6 +7,7 @@ import {
 import { storeRefreshToken, getUserById, getRefreshToken } from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
+import { env } from "prisma/config";
 
 export const signUpController =async(req :Request, res :Response)=>{
     const data = req.body
@@ -22,10 +23,18 @@ export const signUpController =async(req :Request, res :Response)=>{
                 "message" : "user account created successfully",
                 "data" : {
                     id : user.id,
-                    tokens
+                    tokens : {
+                        access : tokens.access
+                    }
                 }
             }
-        )
+        ).cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            secure : process.env.NODE_ENV==="production",
+            sameSite : "lax",
+            path : "/",
+            maxAge : 2 * 24 * 60 * 60 * 1000,
+        })
     }catch(error :any){
         if(error.message == "inactive user"){
             return res.status(403).json(
@@ -72,8 +81,16 @@ export const signInController = async(req :Request, res :Response) => {
             message : "user log in successfully",
             data : {
                 id : user.id,
-                tokens
+                tokens : {
+                    access : tokens.access
+                }
             }
+        }).cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            path : "/",
+            maxAge : 2 * 24 * 7 * 60 * 60 * 1000,
+            secure : process.env.NODE_ENV === "production",
+            sameSite : "lax"
         })
     }catch(error :any){
         if(error.message == "invalid email or password" || error.message == "inactive user"){
@@ -112,8 +129,16 @@ export const refreshTokenController = async(req :Request, res :Response) => {
             message : "token refreshed successfully",
             data : {
                 id : user.id,
-                tokens
+                tokens : {
+                    access : tokens.access
+                }
             }
+        }).cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            path : "/",
+            maxAge : 2 * 24 * 7 * 60 * 60 * 1000,
+            secure : process.env.NODE_ENV === "production",
+            sameSite : "lax"
         })
     }catch(error :any){
         if(error.message === "invalid token"){
