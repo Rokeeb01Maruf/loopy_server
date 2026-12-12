@@ -4,6 +4,8 @@ import type{Request, Response} from "express"
 import authRouter from "./routes/auth.routes.js"
 import cors from "cors"
 import cookieParser from "cookie-parser"
+import http from "http"
+import { WebSocketServer } from "ws"
 
 dontenv.config()
 const app = express()
@@ -17,14 +19,26 @@ app.use(express.json())
 
 app.use(cookieParser())
 
+const httpServer = http.createServer(app)
+
+const wss = new WebSocketServer({ server : httpServer })
+
+wss.on("connection", (socket)=>{
+    console.log("client connected")
+
+    socket.on("close", ()=>{
+        console.log("client disconnected")
+    })
+})
+
 app.get("/", (req:Request, res:Response)=>{
-    res.send("server working here").status(200)
+    res.status(200).send("server working here")
 })
 
 app.use("/api/v1/auth", authRouter)
 
 const PORT = process.env.PORT
 
-app.listen(PORT, ()=>{
+httpServer.listen(PORT, ()=>{
     console.log(`sever is working on http://127.0.0.1:${PORT}`)
 })
