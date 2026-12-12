@@ -33,7 +33,7 @@ export const signInMiddleware = async(req :Request, res :Response, next :NextFun
 export const refreshTokenMiddleware = async(req :Request, res :Response, next :NextFunction) => {
     const  refresh  = req.cookies.refresh
     try{
-        if(!refresh || !String(refresh)) throw new Error("invalid")
+        if(!refresh) throw new Error("invalid")
         const payload = verifyRefreshToken(refresh);
         (req as any).user = payload
 
@@ -42,7 +42,7 @@ export const refreshTokenMiddleware = async(req :Request, res :Response, next :N
         return res.status(401).json({
             success : false,
             message : "unauthorized",
-            error : "invalid or expired token"
+            errors : "invalid or expired token"
         })
     }
 }

@@ -7,7 +7,6 @@ import {
 import { storeRefreshToken, getUserById, getRefreshToken } from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
-import { env } from "prisma/config";
 
 export const signUpController =async(req :Request, res :Response)=>{
     const data = req.body
@@ -16,6 +15,14 @@ export const signUpController =async(req :Request, res :Response)=>{
         const tokens = generateTokenService(user)
 
         await storeRefreshToken({userId : user.id, token : tokens.refresh})
+
+        res.cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            secure : process.env.NODE_ENV==="production",
+            sameSite : "lax",
+            path : "/",
+            maxAge : 2 * 24 * 60 * 60 * 1000,
+        })
 
         return res.status(201).json(
             {
@@ -28,13 +35,7 @@ export const signUpController =async(req :Request, res :Response)=>{
                     }
                 }
             }
-        ).cookie("refresh", tokens.refresh, {
-            httpOnly : true,
-            secure : process.env.NODE_ENV==="production",
-            sameSite : "lax",
-            path : "/",
-            maxAge : 2 * 24 * 60 * 60 * 1000,
-        })
+        )
     }catch(error :any){
         if(error.message == "inactive user"){
             return res.status(403).json(
@@ -76,6 +77,13 @@ export const signInController = async(req :Request, res :Response) => {
 
         await storeRefreshToken({userId : user.id, token : tokens.refresh})
 
+        res.cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            path : "/",
+            maxAge : 2 * 24 * 60 * 60 * 1000,
+            secure : process.env.NODE_ENV === "production",
+            sameSite : "lax"
+        })
         return res.status(200).json({
             success : true,
             message : "user log in successfully",
@@ -85,12 +93,6 @@ export const signInController = async(req :Request, res :Response) => {
                     access : tokens.access
                 }
             }
-        }).cookie("refresh", tokens.refresh, {
-            httpOnly : true,
-            path : "/",
-            maxAge : 2 * 24 * 7 * 60 * 60 * 1000,
-            secure : process.env.NODE_ENV === "production",
-            sameSite : "lax"
         })
     }catch(error :any){
         if(error.message == "invalid email or password" || error.message == "inactive user"){
@@ -112,7 +114,7 @@ export const signInController = async(req :Request, res :Response) => {
 
 export const refreshTokenController = async(req :Request, res :Response) => {
     const payload = (req as any).user
-    const { refresh } = req.body
+    const  refresh  = req.cookies.refresh
     try{
         const token = await getRefreshToken(payload.userId)
         if(!token) throw new Error("invalid token")
@@ -124,6 +126,14 @@ export const refreshTokenController = async(req :Request, res :Response) => {
         const tokens = generateTokenService({id : user.id, is_active : user.is_active})
         await storeRefreshToken({userId : user.id, token : tokens.refresh})
 
+        res.cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            path : "/",
+            maxAge : 2 * 24 * 60 * 60 * 1000,
+            secure : process.env.NODE_ENV === "production",
+            sameSite : "lax"
+        })
+
         return res.status(200).json({
             success : true,
             message : "token refreshed successfully",
@@ -133,12 +143,6 @@ export const refreshTokenController = async(req :Request, res :Response) => {
                     access : tokens.access
                 }
             }
-        }).cookie("refresh", tokens.refresh, {
-            httpOnly : true,
-            path : "/",
-            maxAge : 2 * 24 * 7 * 60 * 60 * 1000,
-            secure : process.env.NODE_ENV === "production",
-            sameSite : "lax"
         })
     }catch(error :any){
         if(error.message === "invalid token"){

@@ -18,7 +18,7 @@ app.use(express.json())
 app.use(cookieParser())
 
 app.get("/", (req:Request, res:Response)=>{
-    res.send("server working").status(200)
+    res.send("server working here").status(200)
 })
 
 app.use("/api/v1/auth", authRouter)
