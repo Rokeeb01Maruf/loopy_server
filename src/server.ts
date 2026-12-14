@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser"
 import http from "http"
 import { WebSocketServer } from "ws"
 import { verifyAccessToken } from "../utils/jwt.js"
+import { getUserById } from "./repositories/auth.repo.js"
 
 dontenv.config()
 const app = express()
@@ -32,16 +33,33 @@ wss.on("connection", (socket) => {
         console.log(code, reason)
     })
 
-    socket.on("message", (message) => {
+    socket.on("message", async(message) => {
         const data = JSON.parse(message.toString())
 
         if (data.type === "Auth") {
             try {
                 const payload = verifyAccessToken(data.token);
                 (socket as any).userId = payload.userId
-                console.log("user authenticated", payload)
+
+                const user = await getUserById((socket as any).userId)
+                if(!user){
+                    socket.send(JSON.stringify({
+                        type : "Auth",
+                        success : false,
+                        user : {}
+                    }))
+                    socket.close(1008, "user not found")
+                    return
+                }
+                socket.send(JSON.stringify({
+                    type : "Auth",
+                    success : true,
+                    user : user
+                }))
+                return
             } catch (error) {
                 socket.close(1008, "Unauthorized")
+                return;
             }
         }
 
