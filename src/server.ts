@@ -6,6 +6,7 @@ import cors from "cors"
 import cookieParser from "cookie-parser"
 import http from "http"
 import { WebSocketServer } from "ws"
+import { json } from "zod";
 
 dontenv.config()
 const app = express()
@@ -28,6 +29,13 @@ wss.on("connection", (socket)=>{
 
     socket.on("close", ()=>{
         console.log("client disconnected")
+    })
+
+    socket.on("message", (message)=>{
+        const data = JSON.parse(message.toString())
+        if(data.type === "Auth"){
+            console.log(data.token)
+        }
     })
 })
 
