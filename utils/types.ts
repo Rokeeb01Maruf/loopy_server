@@ -8,3 +8,7 @@ export interface generateUserTokentype{
     id : string,
     is_active : boolean
 }
+
+export interface accessTokenType{
+    userId : string
+}

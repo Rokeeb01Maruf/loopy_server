@@ -1,5 +1,6 @@
 import "dotenv/config"
 import jwt from "jsonwebtoken"
+import type { accessTokenType } from "./types.js"
 
 export const generateToken = (user :{id : string, is_active : boolean}) => {
     if (!user.is_active) throw new Error("inactive user")
@@ -24,7 +25,7 @@ export const generateToken = (user :{id : string, is_active : boolean}) => {
 }
 
 export const verifyAccessToken = (token :string) => {
-    return jwt.verify(token, process.env.ACCESS_TOKEN_SECRET!)
+    return jwt.verify(token, process.env.ACCESS_TOKEN_SECRET!) as accessTokenType
 }
 
 export const verifyRefreshToken = (token :string) => {
